@@ -253,8 +253,17 @@ abstract class TransparentNodeElement(@JvmField var node: TransparentNode?, @Jvm
             throw IllegalStateException("World not loaded for coordinate $coord in ${javaClass.name} while sampling ambient temperature.")
         }
         val world = coord.world()
-        return BiomeClimateService.sample(world, coord.x, coord.y, coord.z).temperatureCelsius
+        // TrainLand: thermal watchdogs ask every sim step; biome climate changes slowly, so sample once a second.
+        val now = world.totalWorldTime
+        if (ambientCacheTick < 0 || now - ambientCacheTick >= 20 || now < ambientCacheTick) {
+            ambientCacheCelsius = BiomeClimateService.sample(world, coord.x, coord.y, coord.z).temperatureCelsius
+            ambientCacheTick = now
+        }
+        return ambientCacheCelsius
     }
+
+    @Transient private var ambientCacheTick: Long = -1L
+    @Transient private var ambientCacheCelsius: Double = 0.0
 
     fun plotAmbientCelsius(header: String, thermalDeltaCelsius: Double): String {
         return Utils.plotCelsius(header, thermalDeltaCelsius + getAmbientTemperatureCelsius())

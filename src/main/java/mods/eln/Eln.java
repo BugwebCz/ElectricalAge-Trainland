@@ -208,7 +208,7 @@ public class Eln {
     public static boolean watchdogShaftSpeedEnabled = true;
     public static boolean watchdogOtherEnabled = true;
     public static boolean versionCheckEnabled = true; // Read from configuration file. Default is `true`.
-    public static boolean analyticsEnabled = true; // Read from configuration file. Default is `true`.
+    public static boolean analyticsEnabled = false; // TrainLand: default off.
     public static String playerUUID = null; // Read from configuration file. Default is `null`.
     public static boolean wailaEasyMode = false;
     public static double shaftEnergyFactor = 0.05;
@@ -477,8 +477,11 @@ public class Eln {
         OreDictionary.registerOre("blockAluminum", arcClayBlock);
         OreDictionary.registerOre("blockSteel", arcMetalBlock);
 
-        AnalyticsHandler.INSTANCE.submitUpstreamAnalytics();
-        AnalyticsHandler.INSTANCE.submitAgeSeriesAnalytics();
+        // TrainLand: upstream 1.24.8 sent analytics regardless of the config flag.
+        if (analyticsEnabled) {
+            AnalyticsHandler.INSTANCE.submitUpstreamAnalytics();
+            AnalyticsHandler.INSTANCE.submitAgeSeriesAnalytics();
+        }
     }
 
     @EventHandler

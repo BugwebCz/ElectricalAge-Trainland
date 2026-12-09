@@ -1,6 +1,6 @@
 package mods.eln.simplenode.energyconverter
 
-import cofh.api.energy.IEnergyHandler
+import cofh.api.energy.IEnergyReceiver
 import mods.eln.Other
 import mods.eln.misc.Direction
 
@@ -11,10 +11,10 @@ object EnergyConverterElnToOtherFireWallRf {
         if (e.node == null) return
         val node = e.node as EnergyConverterElnToOtherNode
 
-        val energySinkList: List<Pair<IEnergyHandler, Direction>> = Direction.all
+        val energySinkList: List<Pair<IEnergyReceiver, Direction>> = Direction.all
             .mapNotNull { Pair(it.applyToTileEntity(e), it) }
-            .filter{ it.first is IEnergyHandler }
-            .map { Pair(it.first as IEnergyHandler, it.second) }
+            .filter{ it.first is IEnergyReceiver }
+            .map { Pair(it.first as IEnergyReceiver, it.second) }
         if (energySinkList.isEmpty()) return
         val rfUsed = energySinkList.map {
             val rfAvailable = (node.availableEnergyInModUnits(Other.getWattsToRf()) / energySinkList.size)

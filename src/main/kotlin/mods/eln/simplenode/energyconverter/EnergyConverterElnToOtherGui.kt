@@ -43,6 +43,8 @@ class EnergyConverterElnToOtherGui(var render: EnergyConverterElnToOtherEntity) 
         ic2tier3!!.setComment(0, "Set output to 512 EU/t max")
         ic2tier4!!.enabled = true
         ic2tier4!!.setComment(0, "Set output to 2048 EU/t max")
+        // TrainLand: IC2 tier buttons only make sense with IC2 installed.
+        ic2tierList!!.forEach { it.visible = mods.eln.Other.ic2Loaded }
         powerEntry = newGuiTextField(6, 96, 70)
         powerEntry!!.enabled
         powerEntry!!.setComment(listOf("Select the resistance").toTypedArray())

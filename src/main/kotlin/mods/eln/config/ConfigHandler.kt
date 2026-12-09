@@ -56,9 +56,9 @@ object ConfigHandler {
             Eln.config["watchdog", "other", true, "Allow all other watchdog types to destroy blocks."].getBoolean(true)
 
         Eln.versionCheckEnabled =
-            Eln.config["general", "versionCheckEnable", true, "Enable version checker"].getBoolean(true)
+            Eln.config["general", "versionCheckEnable", false, "Enable version checker (TrainLand: default off)"].getBoolean(false)
         Eln.analyticsEnabled =
-            Eln.config["general", "analyticsEnable", true, "Enable Analytics for Electrical Age"].getBoolean(true)
+            Eln.config["general", "analyticsEnable", false, "Enable Analytics for Electrical Age (TrainLand: default off, now actually respected)"].getBoolean(false)
         Eln.analyticsURL =
             Eln.config["general", "analyticsURL", "http://eln.ja13.org/stat", "Set update checker URL"].string
         Eln.analyticsPlayerUUIDOptIn = Eln.config["general", "analyticsPlayerOptIn", false, "Opt into sending player " +
