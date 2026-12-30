@@ -397,12 +397,45 @@ class JKFlipFlop : TriggeredLogicFunction(0) {
 }
 
 class PalDescriptor(name: String, obj: Obj3D?) : LogicGateDescriptor(name, obj, "PAL", Pal::class.java,
-    PalElement::class.java, PalRender::class.java) {}
+    PalElement::class.java, PalRender::class.java) {
+    override fun addInformation(itemStack: ItemStack?, entityPlayer: EntityPlayer?, list: MutableList<String>?, par4: Boolean) {
+        super.addInformation(itemStack, entityPlayer, list, par4)
+        val nbt = itemStack?.tagCompound ?: return
+        if (nbt.hasKey(Pal.ITEM_KEY)) {
+            val table = nbt.getInteger(Pal.ITEM_KEY)
+            list?.add(tr("Truth table: %1$", (0..7).joinToString("") { if (table and (1 shl it) != 0) "1" else "0" }))
+        }
+    }
+}
 
 class PalElement(node: SixNode, side: Direction, descriptor: SixNodeDescriptor) :
     LogicGateElement(node, side, descriptor) {
     companion object {
         val TruthTablePositionClickedEvent = 1
+        private const val DISPLAY = "itemDisplay"
+    }
+
+    /** Name given to the item in an anvil. */
+    private var display: NBTTagCompound? = null
+
+    override fun readItemStackNBT(nbt: NBTTagCompound?) {
+        if (nbt == null) return
+        function.readFromNBT(nbt, Pal.ITEM_PREFIX)
+        if (nbt.hasKey("display", 10)) display = nbt.getCompoundTag("display").copy() as NBTTagCompound
+    }
+
+    override fun getItemStackNBT(): NBTTagCompound? = (function as Pal).itemNBT(display)
+
+    override fun getWailaItemStackNBT(): NBTTagCompound? = getItemStackNBT()
+
+    override fun readFromNBT(nbt: NBTTagCompound) {
+        super.readFromNBT(nbt)
+        display = if (nbt.hasKey(DISPLAY, 10)) nbt.getCompoundTag(DISPLAY) else null
+    }
+
+    override fun writeToNBT(nbt: NBTTagCompound) {
+        super.writeToNBT(nbt)
+        display?.let { nbt.setTag(DISPLAY, it.copy()) }
     }
 
     override fun hasGui(): Boolean = true
@@ -438,6 +471,8 @@ class PalElement(node: SixNode, side: Direction, descriptor: SixNodeDescriptor) 
 class PalRender(entity: SixNodeEntity, side: Direction, descriptor: SixNodeDescriptor) :
     LogicGateRender(entity, side, descriptor) {
     val truthTable = Array(8, { false })
+
+    override fun getItemStackNBT(): NBTTagCompound? = Pal.itemNBT(truthTable, null)
 
     override fun newGuiDraw(side: Direction, player: EntityPlayer): GuiScreen? {
         return PalGui(this)
@@ -494,6 +529,25 @@ class PalGui(val render: PalRender) : GuiScreenEln() {
 }
 
 class Pal : LogicFunction() {
+    companion object {
+        const val ITEM_PREFIX = "function"
+        const val ITEM_KEY = ITEM_PREFIX + "truthTable"
+
+        /** An empty table without a name gives null, so that blank chips stack with new ones. */
+        fun itemNBT(truthTable: Array<Boolean>, display: NBTTagCompound?): NBTTagCompound? {
+            val table = truthTable.indices.filter { truthTable[it] }.sumOf { 1 shl it }
+            if (table == 0 && display == null) return null
+            val nbt = NBTTagCompound()
+            if (table != 0) nbt.setInteger(ITEM_KEY, table)
+            if (display != null) nbt.setTag("display", display.copy())
+            return nbt
+        }
+    }
+
+    fun itemNBT(display: NBTTagCompound?) = itemNBT(truthTable, display)
+
+    /** Every chip has its own table; without this all PAL chips in the world would share one. */
+    override val hasState = true
     override val inputCount = 3
     override val infos: String =
         tr("A Programmable Array Logic (PAL) is a programmable\nlogic device semiconductors used to  implement any logic\nfunction in only one digital circuit. The function is\nstateless, which means that no intermediate state is saved.")

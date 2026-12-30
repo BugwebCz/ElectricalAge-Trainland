@@ -53,6 +53,7 @@ import mods.eln.sixnode.lampsocket.LampSocketStandardObjRender
 import mods.eln.sixnode.lampsocket.LampSocketSuspendedObjRender
 import mods.eln.sixnode.lampsocket.LampSocketType
 import mods.eln.sixnode.lampsupply.LampSupplyDescriptor
+import mods.eln.sixnode.customchip.CustomChipDescriptor
 import mods.eln.sixnode.logicgate.*
 import mods.eln.sixnode.modbusrtu.ModbusRtuDescriptor
 import mods.eln.sixnode.powersocket.PowerSocketDescriptor
@@ -1452,6 +1453,8 @@ object SixNodeRegistration {
                 model, "JKFF", JKFlipFlop::class.java
             )
         )
+
+        Eln.sixNodeItem.addDescriptor(12 + (id shl 6), CustomChipDescriptor(I18N.TR_NAME(I18N.Type.NONE, "Custom Chip"), model))
     }
 
     private fun registerAnalogChips(id: Int) {

@@ -1,5 +1,9 @@
 # Minecraft Mod - Codename : ELN
 
+> **Modified version for the TrainLand server.** The original mod is [age-series/ElectricalAge](https://github.com/age-series/ElectricalAge);
+> report bugs of this version [here](https://github.com/BugwebCz/ElectricalAge-Trainland/issues), not upstream. Changes are listed at the top of
+> [docs/changelog.md](docs/changelog.md), the new Custom Chip is described in [docs/custom-chip.md](docs/custom-chip.md).
+
 [![Codacy Badge](https://api.codacy.com/project/badge/Grade/50b9dd17ce574d53b0432741b08b257d)](https://app.codacy.com/app/jrddunbr/ElectricalAge?utm_source=github.com&utm_medium=referral&utm_content=jrddunbr/ElectricalAge&utm_campaign=Badge_Grade_Settings)
 
 Electrical Age (ELN) brings large-scale electrical simulations and advanced automation tools to Minecraft 1.7.10. Development continues here as the maintained fork by Jared Dunbar (jrddunbr) and Graham Nothup (Grissess); upstream has gone dormant. Back up your worlds before testing new builds.

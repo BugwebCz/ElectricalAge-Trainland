@@ -40,7 +40,7 @@ class SixNodeBlock  // public static ArrayList<Integer> repertoriedItemStackId =
         if (entity != null) {
             val render = entity.elementRenderList[fromIntMinecraftSide(target.sideHit)!!.int]
             if (render != null) {
-                return render.sixNodeDescriptor.newItemStack()
+                return render.sixNodeDescriptor.newItemStack().apply { tagCompound = render.getItemStackNBT() }
             }
         }
         return super.getPickBlock(target, world, x, y, z, player)

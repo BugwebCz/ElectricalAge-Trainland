@@ -1420,3 +1420,27 @@ RH\:=RH:
 Temp_[C]=Temp [C]
 Temp_[F]=Temp [F]
 Humidity_[%%]=Humidity [%%]
+
+# ./src/main/kotlin/mods/eln/sixnode/customchip
+Custom_Chip.name=Custom Chip
+Does_not_work\:_%1$=Does not work\: %1$
+Empty,_without_a_program=Empty, without a program
+%1$\:_input=%1$\: input
+%1$\:_output=%1$\: output
+Author\:_%1$=Author\: %1$
+Front=Front
+Back=Back
+Truth_table\:_%1$=Truth table\: %1$
+Outputs=Outputs
+Modified_version_for_the_TrainLand_server.\nOriginal_mod\:_%1$=Modified version for the TrainLand server.\nOriginal mod\: %1$
+Program_is_too_large=Program is too large
+Program_is_damaged=Program is damaged
+Program_is_for_a_newer_version_of_the_mod=Program is for a newer version of the mod
+Program_is_not_for_this_chip=Program is not for this chip
+Program_has_too_many_blocks=Program has too many blocks
+Program_has_too_many_wires=Program has too many wires
+Unknown_block_%1$=Unknown block %1$
+Two_blocks_use_the_same_pin=Two blocks use the same pin
+Wrong_value_in_block_%1$=Wrong value in block %1$
+Wire_leads_nowhere=Wire leads nowhere
+Two_wires_lead_to_the_same_input=Two wires lead to the same input

@@ -21,7 +21,7 @@ class SixNodeWailaRequestPacketHandler : IMessageHandler<SixNodeWailaRequestPack
                     Utils.println("Waila got a null getWaila() descriptor for ${element.sixNodeElementDescriptor.name}")
                 }
                 stringMap = element.getWaila()?.filter { true }?: mapOf()
-                itemStack = element.sixNodeElementDescriptor.newItemStack()
+                itemStack = element.sixNodeElementDescriptor.newItemStack().apply { tagCompound = element.getWailaItemStackNBT() }
             }
         }
         return SixNodeWailaResponsePacket(coord, side, itemStack, stringMap)

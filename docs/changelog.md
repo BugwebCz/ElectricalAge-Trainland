@@ -1,3 +1,16 @@
+## 1.24.8-tl2 (TrainLand)
+
+- Adds the [Custom Chip](custom-chip.md): a chip with four pins that runs a program from the NBT of its item
+- PAL chips keep their truth table and name when dug out; blank ones still stack
+- Fixes all PAL chips in the world sharing one truth table
+- `mcmod.info` links to the source code of this version
+
+## 1.24.8-tl1 (TrainLand)
+
+- Analytics respect the configuration and are off by default
+- RF goes to any receiver, IC2 tiers are hidden
+- Ambient temperature is sampled once a second
+
 ## 1.16.14
 
 - Fixes the steam generation taking place when the temperature is not high enough for steam

@@ -23,6 +23,7 @@ import mods.eln.sound.SoundCommand
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.inventory.IInventory
+import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.AxisAlignedBB
 import org.lwjgl.opengl.GL11
 import java.io.ByteArrayOutputStream
@@ -178,6 +179,9 @@ abstract class SixNodeElementRender(open var tileEntity: SixNodeEntity, @JvmFiel
 
     open val inventory: IInventory?
         get() = null
+
+    /** NBT of the item picked by the middle mouse button. */
+    open fun getItemStackNBT(): NBTTagCompound? = null
 
     fun preparePacketForServer(stream: DataOutputStream) {
         try {

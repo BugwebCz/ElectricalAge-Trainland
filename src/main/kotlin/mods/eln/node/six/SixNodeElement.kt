@@ -239,7 +239,16 @@ abstract class SixNodeElement(sixNode: SixNode, @JvmField var side: Direction, d
     }
 
     val dropItemStack: ItemStack
-        get() = ItemStack(Eln.sixNodeBlock, 1, itemStackDamageId) //sixNode.sideElementIdList[side.getInt()]
+        get() = ItemStack(Eln.sixNodeBlock, 1, itemStackDamageId).apply { tagCompound = getItemStackNBT() } //sixNode.sideElementIdList[side.getInt()]
+
+    /** Called with the NBT of the item this element is placed from, before [initialize]. Not called when loading the world. */
+    open fun readItemStackNBT(nbt: NBTTagCompound?) {}
+
+    /** NBT of the item dropped when the element is removed. Null (not an empty tag) keeps plain items stackable. */
+    open fun getItemStackNBT(): NBTTagCompound? = null
+
+    /** NBT of the item Waila shows for this element; it travels with every request, so keep it small. */
+    open fun getWailaItemStackNBT(): NBTTagCompound? = null
 
     open fun readFromNBT(nbt: NBTTagCompound) {
         front = readFromNBT(nbt, "sixFront")

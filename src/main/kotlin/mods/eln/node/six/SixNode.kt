@@ -81,6 +81,7 @@ class SixNode : Node() {
             sideElementIdList[direction.int] = 0
             disconnect()
             sideElementList[direction.int]!!.front = descriptor.getFrontFromPlace(direction, player!!)!!
+            sideElementList[direction.int]!!.readItemStackNBT(itemStack.tagCompound)
             sideElementList[direction.int]!!.initialize()
             sideElementIdList[direction.int] = itemStack.itemDamage
             connect()
