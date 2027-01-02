@@ -77,6 +77,34 @@ internal object ChipPins {
     }
 }
 
+// Separate from ChipDesign: identical programs can be ordered in different colours.
+internal enum class ChipMask(val rgb: Int, val ink: Int = 0xf2f6ef) {
+    GREEN(0x0f5e3a), BLUE(0x123f8c), RED(0x931b22), BLACK(0x1b1d21),
+    WHITE(0xe6e8e4, 0x23272b), YELLOW(0xc99a12, 0x2a2309), PURPLE(0x4b2385);
+
+    companion object {
+        fun of(nbt: NBTTagCompound?): ChipMask {
+            if (nbt == null) return GREEN
+            val id = nbt.getString("tlfabrik_maska").ifEmpty {
+                // Older orders only recorded non-green masks in localized lore.
+                val lore = nbt.getCompoundTag("display").getTagList("Lore", 8)
+                if (lore.tagCount() == 0) return GREEN
+                val line = lore.getStringTagAt(lore.tagCount() - 1)
+                if (line.startsWith("§7Maska: ") || line.startsWith("§7Mask: ")) line.substringAfter(": ") else ""
+            }
+            return when (id) {
+                "modra", "blue", "niebieska" -> BLUE
+                "cervena", "red", "czerwona" -> RED
+                "cerna", "black", "czarna" -> BLACK
+                "bila", "white", "biała" -> WHITE
+                "zluta", "yellow", "żółta" -> YELLOW
+                "fialova", "purple", "fioletowa" -> PURPLE
+                else -> GREEN
+            }
+        }
+    }
+}
+
 class CustomChipDescriptor(name: String, obj: Obj3D?) :
     SixNodeDescriptor(name, CustomChipElement::class.java, CustomChipRender::class.java) {
     private val case = obj?.getPart("Case")
@@ -87,16 +115,27 @@ class CustomChipDescriptor(name: String, obj: Obj3D?) :
         voltageLevelColor = VoltageLevelColor.SignalVoltage
     }
 
-    internal fun draw(design: ChipDesign) {
+    private fun colour(rgb: Int) {
+        GL11.glColor3ub((rgb shr 16).toByte(), (rgb shr 8).toByte(), rgb.toByte())
+    }
+
+    internal fun draw(design: ChipDesign, mask: ChipMask) {
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT or GL11.GL_CURRENT_BIT)
+        GL11.glColor3f(1f, 1f, 1f)
         for (i in 0..3) if (design.pin(i) != Pin.NONE) pins[i]?.draw()
         case?.draw()
-        // a dot at the front edge, as on real chips
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT or GL11.GL_CURRENT_BIT)
+        // LogicGates.obj supplies only the bevel and sides. Each gate adds its own lid.
+        GL11.glDisable(GL11.GL_BLEND)
         GL11.glDisable(GL11.GL_TEXTURE_2D)
         GL11.glDisable(GL11.GL_CULL_FACE)
-        GL11.glColor3f(0.85f, 0.85f, 0.85f)
+        colour(mask.rgb)
         GL11.glBegin(GL11.GL_QUADS)
         GL11.glNormal3f(1f, 0f, 0f)
+        GL11.glVertex3f(0.133971f, -0.225f, -0.225f)
+        GL11.glVertex3f(0.133971f, 0.225f, -0.225f)
+        GL11.glVertex3f(0.133971f, 0.225f, 0.225f)
+        GL11.glVertex3f(0.133971f, -0.225f, 0.225f)
+        colour(mask.ink)
         GL11.glVertex3f(0.136f, -0.03f, -0.2f)
         GL11.glVertex3f(0.136f, 0.03f, -0.2f)
         GL11.glVertex3f(0.136f, 0.03f, -0.14f)
@@ -117,11 +156,33 @@ class CustomChipDescriptor(name: String, obj: Obj3D?) :
     override fun renderItem(type: IItemRenderer.ItemRenderType, item: ItemStack, vararg data: Any) {
         if (type == IItemRenderer.ItemRenderType.INVENTORY) {
             super.renderItem(type, item, *data)
+            // Keep the original pins and voltage background, replace the translucent centre.
+            val mask = ChipMask.of(item.tagCompound)
+            GL11.glPushAttrib(GL11.GL_ENABLE_BIT or GL11.GL_CURRENT_BIT)
+            GL11.glDisable(GL11.GL_TEXTURE_2D)
+            GL11.glDisable(GL11.GL_LIGHTING)
+            GL11.glDisable(GL11.GL_CULL_FACE)
+            GL11.glDisable(GL11.GL_BLEND)
+            GL11.glPushMatrix()
+            GL11.glTranslatef(0f, 0f, 0.01f)
+            colour(mask.rgb)
+            GL11.glRectf(4.5f, 4.5f, 11.5f, 12f)
+            colour(mask.ink)
+            GL11.glTranslatef(0f, 0f, 0.01f)
+            // IC legend
+            GL11.glRectf(6f, 7f, 7.5f, 7.5f)
+            GL11.glRectf(6.5f, 7.5f, 7f, 9f)
+            GL11.glRectf(6f, 9f, 7.5f, 9.5f)
+            GL11.glRectf(8f, 7f, 9.5f, 7.5f)
+            GL11.glRectf(8f, 7.5f, 8.5f, 9f)
+            GL11.glRectf(8f, 9f, 9.5f, 9.5f)
+            GL11.glPopMatrix()
+            GL11.glPopAttrib()
         } else {
             GL11.glTranslatef(0.0f, 0.0f, -0.2f)
             GL11.glScalef(1.25f, 1.25f, 1.25f)
             GL11.glRotatef(-90.0f, 0.0f, 1.0f, 0.0f)
-            draw(ChipDesign.of(item.tagCompound))
+            draw(ChipDesign.of(item.tagCompound), ChipMask.of(item.tagCompound))
         }
     }
 
@@ -275,7 +336,7 @@ class CustomChipRender(entity: SixNodeEntity, side: Direction, descriptor: SixNo
     override fun draw() {
         super.draw()
         front!!.glRotateOnX()
-        descriptor.draw(design)
+        descriptor.draw(design, ChipMask.of(itemNBT))
     }
 
     override fun getCableRender(lrdu: LRDU): CableRenderDescriptor? =

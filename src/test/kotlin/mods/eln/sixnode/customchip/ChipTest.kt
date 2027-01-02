@@ -1,11 +1,33 @@
 package mods.eln.sixnode.customchip
 
 import com.google.gson.JsonParser
+import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.nbt.NBTTagList
+import net.minecraft.nbt.NBTTagString
 import java.lang.management.ManagementFactory
 import kotlin.math.abs
 import kotlin.test.*
 
 class ChipTest {
+    @Test
+    fun maskMatchesFabrikPaletteAndLegacyLore() {
+        val nbt = NBTTagCompound()
+        assertEquals(ChipMask.GREEN, ChipMask.of(nbt))
+        val display = NBTTagCompound()
+        val lore = NBTTagList()
+        display.setTag("Lore", lore)
+        nbt.setTag("display", display)
+        for (line in listOf("§7Maska: modra", "§7Mask: blue", "§7Maska: niebieska")) {
+            lore.appendTag(NBTTagString(line))
+            assertEquals(ChipMask.BLUE, ChipMask.of(nbt))
+        }
+        for ((id, rgb) in mapOf("zelena" to 0x0f5e3a, "modra" to 0x123f8c, "cervena" to 0x931b22,
+            "cerna" to 0x1b1d21, "bila" to 0xe6e8e4, "zluta" to 0xc99a12, "fialova" to 0x4b2385)) {
+            nbt.setString("tlfabrik_maska", id)
+            assertEquals(rgb, ChipMask.of(nbt).rgb)
+        }
+    }
+
     private fun run(blocks: String, wires: String = "") = ChipRuntime(ChipProgram.parse("""{"v":1,"druh":"eln","bloky":[$blocks],"spoje":[$wires]}"""))
     private fun block(id: String, type: String, par: String = "") = """{"id":"$id","typ":"$type","par":{$par}}"""
     private fun wire(from: String, to: String) = """{"z":"$from.out","do":"$to"}"""

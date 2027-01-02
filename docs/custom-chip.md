@@ -3,6 +3,10 @@
 A SixNode chip (`Custom Chip`, item damage 7564) that runs a program stored in its item. Programmed chips are made by the TrainLand
 "Fabrik" mod; there is no recipe. A chip without a program does nothing.
 
+## Mask colour
+
+Fabrik writes the selected mask to the item NBT field `tlfabrik_maska`. Its values are `zelena`, `modra`, `cervena`, `cerna`, `bila`, `zluta` and `fialova`. The renderer reads the colour from the item in the inventory, in hand and after placement. For older orders it checks the last line of Czech, English or Polish lore. The default is green.
+
 ## Pins
 
 | `pin` | side |
@@ -72,7 +76,7 @@ The state (flip-flops, integrals, phases, delays) is saved with the world, not w
 `src/test/resources/customchip/eln-vektory.json` comes from the web designer (TLFabrik `webtest/`), whose simulator must give the same results.
 
 ```bash
-VERSION=1.24.8-tl2 ./gradlew --no-daemon build                      # JDK 25, the jar runs on Java 8; VERSION until the commit is tagged
-VERSION=1.24.8-tl2 ./gradlew --no-daemon test --tests '*ChipTest*'
+VERSION=1.24.8-tl3 ./gradlew --no-daemon build                      # JDK 25, the jar runs on Java 8; VERSION until the commit is tagged
+VERSION=1.24.8-tl3 ./gradlew --no-daemon test --tests '*ChipTest*'
 bash tools/selftest.sh                                              # places and digs out chips on a throwaway server, restarts it
 ```

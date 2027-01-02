@@ -89,6 +89,7 @@ class ChipSelfTest private constructor(private val mode: String) {
     private fun chip(json: String, name: String = "Test"): ItemStack = item("Custom Chip").apply {
         tagCompound = NBTTagCompound()
         tagCompound.setString("tlfabrik", json)
+        tagCompound.setString("tlfabrik_maska", "modra")
         tagCompound.setString("tlfabrik_autor", "Autor")
         tagCompound.setInteger("something_else", 7)
         setStackDisplayName(name)
